@@ -1,20 +1,19 @@
+import os
 import streamlit as st
 from PIL import Image
 import io
 from google import genai
 
-# Hardcode your Gemini API token here
-API_TOKEN = "YOUR_GEMINI_API_TOKEN_HERE"  # Replace with your actual API token
+GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 
-# Initialize the Gemini API client using the hardcoded API token
 def get_gemini_client(api_token):
     """ Initialize the Gemini API client with the provided API token. """
     return genai.Client(api_key=api_token)
 
 # Function to call the Gemini API for recipe generation
 def get_recipe_from_image(image):
-    # Initialize the Gemini client using the hardcoded API token
-    client = get_gemini_client(API_TOKEN)
+    # Initialize the Gemini client using the configured API key
+    client = get_gemini_client(GEMINI_API_KEY)
 
     # Convert the uploaded image to bytes
     img_byte_arr = io.BytesIO()
@@ -47,6 +46,10 @@ def app():
         
         # Generate recipe when the user uploads an image
         if st.button("Generate Recipe"):
+            if not GEMINI_API_KEY:
+                st.error("Set the GEMINI_API_KEY environment variable before generating a recipe.")
+                st.stop()
+
             st.write("Generating recipe... Please wait.")
             
             # Call Gemini API to generate the recipe
